@@ -73,3 +73,29 @@ Then to proceed to sync you just type:
 ```sh
 bundle exec rake sync
 ```
+
+### Options
+
+`Runner.run` also takes these. Without them it works as before.
+
+| Option | What it does |
+|---|---|
+| `aws_session_token` | Signs in with temporary credentials, such as the ones GitHub Actions gets from an AWS role. |
+| `delete_removed` | `false` keeps the files in the bucket that are no longer in the build folder. The default, `true`, deletes them. |
+| `cache_control` | Sets the `Cache-Control` header of each file that is uploaded. |
+| `invalidation_paths` | What to clear from the CloudFront cache, such as `["/*"]`. By default only the changed files and `/`. |
+
+```rb
+aws_session_token:  ENV["AWS_SESSION_TOKEN"],
+delete_removed:     false,
+cache_control:      ->(path) { path.include?(".") ? "public, max-age=3600" : "no-cache" },
+invalidation_paths: ["/*"],
+```
+
+Pages are uploaded after all other files, and `index.html` as the last one.
+
+## Tests
+
+```sh
+bundle exec rake test
+```

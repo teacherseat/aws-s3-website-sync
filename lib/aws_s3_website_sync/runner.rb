@@ -10,7 +10,11 @@ module AwsS3WebsiteSync
       build_dir:,
       output_changset_path:,
       ignore_files:,
-      silent:
+      silent:,
+      aws_session_token: nil,
+      delete_removed: true,
+      cache_control: nil,
+      invalidation_paths: nil
     )
       $logger.info "Runner.run"
       AwsS3WebsiteSync::Plan.run(
@@ -20,7 +24,9 @@ module AwsS3WebsiteSync
         aws_secret_access_key: aws_secret_access_key,
         s3_bucket: s3_bucket,
         aws_default_region: aws_default_region,
-        ignore_files: ignore_files
+        ignore_files: ignore_files,
+        aws_session_token: aws_session_token,
+        delete_removed: delete_removed
       )
       AwsS3WebsiteSync::Preview.run(
         changeset_path: output_changset_path,
@@ -44,7 +50,10 @@ module AwsS3WebsiteSync
             s3_bucket: s3_bucket,
             aws_default_region: aws_default_region,
             distribution_id: distribution_id,
-            caller_reference:  File.basename(output_changset_path,'.json')
+            caller_reference:  File.basename(output_changset_path,'.json'),
+            aws_session_token: aws_session_token,
+            cache_control: cache_control,
+            invalidation_paths: invalidation_paths
           )
         else
           print "> "
@@ -58,7 +67,10 @@ module AwsS3WebsiteSync
               s3_bucket: s3_bucket,
               aws_default_region: aws_default_region,
               distribution_id: distribution_id,
-              caller_reference:  File.basename(output_changset_path,'.json')
+              caller_reference:  File.basename(output_changset_path,'.json'),
+              aws_session_token: aws_session_token,
+              cache_control: cache_control,
+              invalidation_paths: invalidation_paths
             )
           when 'no'
             puts "quitting...."
