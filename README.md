@@ -99,3 +99,9 @@ Pages are uploaded after all other files, and `index.html` as the last one.
 ```sh
 bundle exec rake test
 ```
+
+## Releases
+
+Merging a pull request into `main` tags a new version, with `.github/workflows/release.yml`. The last number goes up by itself. For a larger step, such as `1.1.0`, set it in `lib/aws_s3_website_sync/version.rb` in the pull request.
+
+Websites get the new version when they change the `tag` in their `Gemfile`.

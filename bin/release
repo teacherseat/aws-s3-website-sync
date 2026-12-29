@@ -1,0 +1,29 @@
+#!/usr/bin/env ruby
+# Tags main with the version in version.rb. If that one is already tagged, it goes up first: 1.0.6 becomes 1.0.7.
+# For a larger step, such as 1.1.0, set the version in the pull request. GitHub runs this after each merge.
+
+NAME = 'aws_s3_website_sync'
+FILE = "lib/#{NAME}/version.rb"
+
+def git(*args) = system('git', *args, exception: true)
+def tagged?(version) = system('git', 'rev-parse', '-q', '--verify', "refs/tags/#{version}", out: File::NULL)
+
+def replace(file, from, to)
+  text = File.read(file)
+  abort "#{file} doesn't have #{from}" unless text.include?(from)
+  File.write file, text.sub(from, to)
+end
+
+current = File.read(FILE)[/VERSION = "(\d+\.\d+\.\d+)"/, 1] or abort "#{FILE} has no version like 1.0.6"
+version = current
+version = version.sub(/\d+\z/) { |patch| (patch.to_i + 1).to_s } while tagged?(version)
+
+if version != current
+  replace FILE, %("#{current}"), %("#{version}")
+  replace 'Gemfile.lock', "#{NAME} (#{current})", "#{NAME} (#{version})"
+  git 'commit', '-q', '-m', "Version #{version}", FILE, 'Gemfile.lock'
+end
+git 'tag', '-a', version, '-m', "Release #{version}"
+# Both or neither, so a tag never points to a commit that isn't on main
+git 'push', '-q', '--atomic', 'origin', 'HEAD:main', "refs/tags/#{version}"
+puts "Released #{version}"
